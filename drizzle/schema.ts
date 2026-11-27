@@ -98,6 +98,7 @@ export const orders = mysqlTable("orders", {
   subtotal: decimal("subtotal", { precision: 12, scale: 2 }).notNull(),
   total: decimal("total", { precision: 12, scale: 2 }).notNull(),
   storageRequirement: varchar("storageRequirement", { length: 120 }),
+  customerPhone: varchar("customerPhone", { length: 32 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

@@ -229,12 +229,20 @@ export async function listStorageOptions() {
     .where(and(eq(products.category, "HARDWARE"), eq(products.availability, true), sql`${inventory.stock} - ${inventory.reserved} > 0`));
 }
 
-export async function createOrder(userId: number, storageRequirement: string) {
+export function normalizeCustomerPhone(value: string) {
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length < 8 || digits.length > 15) throw new Error("Phone number must contain between 8 and 15 digits");
+  return trimmed;
+}
+
+export async function createOrder(userId: number, storageRequirement: string, customerPhone: string) {
   const db = await requireDb();
   const cart = await getCart(userId);
   if (!cart.items.length) throw new Error("Your cart is empty");
   if (cart.hasUnavailableItems) throw new Error("One or more cart items are unavailable or out of stock");
   if (!storageRequirement) throw new Error("Choose a storage option or confirm you have your own hard drive");
+  const normalizedCustomerPhone = normalizeCustomerPhone(customerPhone);
   let storageProduct: NonNullable<Awaited<ReturnType<typeof getProductById>>> | null = null;
   if (storageRequirement !== "OWN_HDD") {
     const storageProductId = Number(storageRequirement.replace("PRODUCT_", ""));
@@ -252,6 +260,7 @@ export async function createOrder(userId: number, storageRequirement: string) {
       subtotal: orderTotal.toFixed(2),
       total: orderTotal.toFixed(2),
       storageRequirement,
+      customerPhone: normalizedCustomerPhone,
     });
     const orderId = Number(created.insertId);
     for (const item of cart.items) {
@@ -291,7 +300,7 @@ export async function getMyOrders(userId: number) {
 
 export async function listAllOrders() {
   const db = await requireDb();
-  return db.select().from(orders).orderBy(desc(orders.createdAt));
+  return db.select({ order: orders, customerName: users.name, customerEmail: users.email }).from(orders).leftJoin(users, eq(orders.userId, users.id)).orderBy(desc(orders.createdAt));
 }
 
 export async function getOrder(userId: number, orderId: number, admin = false) {

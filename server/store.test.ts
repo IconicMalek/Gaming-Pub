@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWhatsAppMessage, hasValidWhatsAppBusinessNumber, isValidOrderTransition, isValidRequestTransition, sanitizeRichText, validateImdb, validateWhatsAppTemplate } from "./store";
+import { buildWhatsAppMessage, hasValidWhatsAppBusinessNumber, isValidOrderTransition, isValidRequestTransition, sanitizeRichText, validateImdb, validateWhatsAppTemplate, normalizeCustomerPhone } from "./store";
 
 describe("Gaming Pub business rules", () => {
   it("allows only the documented order lifecycle transitions", () => {
@@ -57,6 +57,12 @@ describe("Gaming Pub business rules", () => {
     expect(hasValidWhatsAppBusinessNumber("+20 100 123 4567")).toBe(true);
     expect(hasValidWhatsAppBusinessNumber("1234567")).toBe(false);
     expect(hasValidWhatsAppBusinessNumber("")).toBe(true);
+  });
+
+  it("validates and preserves the customer phone entered at checkout", () => {
+    expect(normalizeCustomerPhone("+20 100 123 4567")).toBe("+20 100 123 4567");
+    expect(normalizeCustomerPhone("201097428374")).toBe("201097428374");
+    expect(() => normalizeCustomerPhone("1234567")).toThrow("between 8 and 15 digits");
   });
 
   it("renders Arabic WhatsApp messages from a safe customizable template", () => {
