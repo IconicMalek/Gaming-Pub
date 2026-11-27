@@ -43,6 +43,13 @@
       "when": 1789306359850,
       "tag": "0005_faithful_blink",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1795787124660,
+      "tag": "0006_lean_logan",
+      "breakpoints": true
     }
   ]
 }
